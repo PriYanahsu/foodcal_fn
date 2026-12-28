@@ -2,23 +2,22 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Goals, Stats } from '../type';
+import { AiPlan, Goals, Stats } from '../type';
 import { EMPTY_GOALS, EMPTY_STATS } from '../utils/Constant';
 import { FitnessDetails } from '@/features/userProfile';
 import { fitnessConsultantApi, getFitness, queryKeys, updateFitness } from '@/app/service';
-import { useRouter } from 'next/navigation';
 
 export const useFitnessSetup = (userId: string, onComplete: () => void) => {
-  const router = useRouter();
   const queryClient = useQueryClient();
   const [step, setStep] = useState(1);
-  const [aiResult, setAiResult] = useState<any>(null);
+  const [aiResult, setAiResult] = useState<AiPlan | null>(null);
   const [toast, setToast] = useState<{
     message: string;
     detail?: string;
     actionLabel?: string;
     actionHref?: string;
   } | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const prefillApplied = useRef(false);
 
   const clearToast = useCallback(() => setToast(null), []);
@@ -36,18 +35,20 @@ export const useFitnessSetup = (userId: string, onComplete: () => void) => {
     prefillApplied.current = true;
 
     const data: FitnessDetails = existingFitness;
-    const weight = data.weight ?? '';
-    const targetWeight = data.targetWeightKg ?? '';
+    // A new account's fitness row comes back zero-filled; `||` turns those zeros into
+    // empty fields, so typing "3" gives 3 instead of "03".
+    const weight = data.weight || '';
+    const targetWeight = data.targetWeightKg || '';
     let objective = data.objective || '';
-    if (weight !== 0 && targetWeight !== 0) {
+    if (weight !== '' && targetWeight !== '') {
       if (weight > targetWeight) objective = 'Lose Weight';
       else if (weight < targetWeight) objective = 'Gain Muscle';
       else objective = 'Maintain Weight';
     }
     setStats({
       gender: data.gender ?? '',
-      age: data.age ?? '',
-      height: data.height ?? '',
+      age: data.age || '',
+      height: data.height || '',
       weight,
       activity_level: data.activityLevel || '',
     });
@@ -90,6 +91,7 @@ export const useFitnessSetup = (userId: string, onComplete: () => void) => {
   };
 
   const nextStep = () => {
+    setError(null);
     if (step === 1 && stats.weight !== '' && goals.target_weight !== '') {
       const obj =
         stats.weight > goals.target_weight
@@ -101,51 +103,74 @@ export const useFitnessSetup = (userId: string, onComplete: () => void) => {
     }
     setStep((s) => s + 1);
   };
-  const prevStep = () => setStep((s) => s - 1);
+  const prevStep = () => {
+    setError(null);
+    setStep((s) => s - 1);
+  };
 
   const consultMutation = useMutation({
     mutationFn: () => fitnessConsultantApi(stats, goals),
   });
 
   const saveMutation = useMutation({
-    mutationFn: () =>
-      updateFitness({
-        ...stats,
-        ...goals,
-        ...aiResult,
-      } as FitnessDetails),
+    mutationFn: () => {
+      // The API speaks camelCase FitnessDetails while the wizard state is
+      // snake_case and the coach nests its numbers under `targets`, so the
+      // fields are mapped by hand: a spread here silently drops every target.
+      const targets = aiResult?.targets;
+      return updateFitness({
+        gender: stats.gender,
+        age: Number(stats.age),
+        height: Number(stats.height),
+        weight: Number(stats.weight),
+        activityLevel: stats.activity_level,
+        objective: goals.objective,
+        targetWeightKg: Number(goals.target_weight),
+        targetDate: goals.target_date,
+        dailyCalorieTarget: targets?.calories,
+        dailyProteinTargetG: targets?.protein,
+        dailyCarbsTargetG: targets?.carbs,
+        dailyFatTargetG: targets?.fats,
+        aiCoachAdvice: aiResult?.advice,
+      } as FitnessDetails);
+    },
     onSuccess: async ({ data, status }) => {
-      if (status !== 200 || !data) return;
+      if (status !== 200 || !data) {
+        setError('Your plan couldn’t be saved. Please try again.');
+        return;
+      }
       await queryClient.invalidateQueries({ queryKey: queryKeys.fitness(userId) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.history });
       setToast({
-        message: 'Plan saved to Fitness Hub!',
+        message: 'Your plan is live',
         detail:
-          'Your calorie, protein, carbs & fat targets are live. Check Fitness Hub & dashboard to track them.',
-        actionLabel: 'Open Fitness Hub',
+          'Your calorie, protein, carbs and fat targets now show on the dashboard and in My plan.',
+        actionLabel: 'Open My plan',
         actionHref: '/fitness',
       });
       onComplete();
-      router.refresh();
     },
   });
 
   const handleConsultAI = async () => {
+    setError(null);
     try {
       const result = await consultMutation.mutateAsync();
       setAiResult(result.data);
       setStep(4);
-    } catch (error: any) {
-      console.error('AI Consultation failed:', error);
-      alert(`AI Consultation Error: ${error.message}`);
+    } catch (err) {
+      console.error('AI Consultation failed:', err);
+      setError('Your coach couldn’t be reached. Check your connection and try again.');
     }
   };
 
   const handleSavePlan = async () => {
+    setError(null);
     try {
       await saveMutation.mutateAsync();
-    } catch (error) {
-      console.error('Failed to save plan:', error);
+    } catch (err) {
+      console.error('Failed to save plan:', err);
+      setError('Your plan couldn’t be saved. Please try again.');
     }
   };
 
@@ -157,6 +182,7 @@ export const useFitnessSetup = (userId: string, onComplete: () => void) => {
     aiResult,
     toast,
     clearToast,
+    error,
     stats,
     goals,
     setStats,

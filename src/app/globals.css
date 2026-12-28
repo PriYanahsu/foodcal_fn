@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* `short:` — phones with little vertical room (e.g. iPhone SE, 667px): tighter one-screen layouts. */
+@custom-variant short (@media (max-height: 740px));
+
 :root,
 [data-theme='dark'] {
   /* Dark Theme — black surfaces, white text */
@@ -36,12 +39,42 @@
 
   --input-bg: #111111;
   --input-border: #2a2a2a;
+
+  /* FoodCal v2 tokens (redesign) — exposed as Tailwind colours via @theme below */
+  --fc-bg: #0b0d0a;
+  --fc-bg-2: #10130e;
+  --fc-surface-1: #161a13;
+  --fc-surface-2: #1d2219;
+  --fc-surface-3: #262c21;
+  --fc-line: #2a3024;
+  --fc-line-strong: #3a4232;
+  --fc-fg: #f3f5ef;
+  --fc-fg-2: #c9d0c0;
+  --fc-muted: #98a18e;
+  --fc-brand: #76b900;
+  --fc-brand-rgb: 118 185 0;
+  --fc-brand-hover: #86cc0a;
+  --fc-brand-ink: #93d42a;
+  --fc-on-brand: #0b0d0a;
+  --fc-protein: #ff8a70;
+  --fc-carbs: #f2b94b;
+  --fc-fat: #8aa8ff;
+  --fc-danger: #ff6b6b;
+  --fc-warn: #f2b94b;
+  --fc-info: #7fb2ff;
+
+  --fc-shadow-card: none;
+  --fc-shadow-pop: 0 24px 64px rgba(0, 0, 0, 0.5);
+  --fc-shadow-sheet: 0 -24px 64px rgba(0, 0, 0, 0.5);
+  --fc-scrollbar-thumb: #ffffff;
+  --fc-scrim: rgba(0, 0, 0, 0.6);
 }
 
 [data-theme='light'] {
-  /* Light Theme — light surfaces, black text */
-  --background: #f2f2f2;
-  --foreground: #0a0a0a;
+  /* Light Theme — premium: muted mint canvas (never plain white), near-white cards with a hairline
+     highlight + layered soft shadow, green-tinted ink, and a deeper leaf green so fills carry white text */
+  --background: #eef3e9;
+  --foreground: #0f1a0c;
 
   /* Brand green — unchanged */
   --primary: #76b900;
@@ -61,17 +94,94 @@
   --sidebar-surface: rgba(255, 255, 255, 0.06);
   --sidebar-surface-strong: rgba(255, 255, 255, 0.12);
 
-  /* Soft light surfaces + light-black text accents */
-  --card-bg: #ffffff;
-  --card-border: #d4d4d4;
-  --surface: rgba(0, 0, 0, 0.04);
-  --surface-strong: rgba(0, 0, 0, 0.08);
-  --overlay: rgba(0, 0, 0, 0.45);
+  /* Legacy surfaces, matched to the v2 light palette */
+  --card-bg: #fdfefb;
+  --card-border: #dbe4d3;
+  --surface: rgba(20, 30, 10, 0.04);
+  --surface-strong: rgba(20, 30, 10, 0.09);
+  --overlay: rgba(17, 20, 14, 0.4);
 
-  --text-muted: #525252;
+  --text-muted: #5b6a52;
 
-  --input-bg: #ffffff;
-  --input-border: #d4d4d4;
+  --input-bg: #fdfefb;
+  --input-border: #c3d0b8;
+
+  /* FoodCal v2 tokens (redesign) */
+  --fc-bg: #eef3e9;
+  --fc-bg-2: #e4ecdd;
+  --fc-surface-1: #fdfefb;
+  --fc-surface-2: #f2f6ee;
+  --fc-surface-3: #e2eadb;
+  --fc-line: #dbe4d3;
+  --fc-line-strong: #c3d0b8;
+  --fc-fg: #0f1a0c;
+  --fc-fg-2: #34422d;
+  --fc-muted: #5b6a52;
+  --fc-brand: #4f8a00;
+  --fc-brand-rgb: 79 138 0;
+  --fc-brand-hover: #467c00;
+  --fc-brand-ink: #3a6a00;
+  --fc-on-brand: #ffffff;
+  --fc-protein: #d4513a;
+  --fc-carbs: #a87200;
+  --fc-fat: #4468dc;
+  --fc-danger: #d23b3b;
+  --fc-warn: #9a6a00;
+  --fc-info: #2f64d6;
+
+  /* Light mode has no dark canvas to separate layers, so depth comes from shadows */
+  --fc-shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(15 26 12 / 0.05),
+    0 8px 24px -12px rgb(15 26 12 / 0.12);
+  --fc-shadow-pop: 0 1px 3px rgb(15 26 12 / 0.06), 0 24px 56px -12px rgb(15 26 12 / 0.22);
+  --fc-shadow-sheet: 0 -12px 40px -8px rgb(15 26 12 / 0.18);
+  --fc-scrollbar-thumb: #c3d0b8;
+  --fc-scrim: rgb(15 26 12 / 0.38);
+}
+
+/* v2 tokens as Tailwind utilities: bg-surface-1, text-brand-ink, border-line, font-display … */
+@theme inline {
+  --color-canvas: var(--fc-bg);
+  --color-canvas-2: var(--fc-bg-2);
+  --color-surface-1: var(--fc-surface-1);
+  --color-surface-2: var(--fc-surface-2);
+  --color-surface-3: var(--fc-surface-3);
+  --color-line: var(--fc-line);
+  --color-line-strong: var(--fc-line-strong);
+  --color-fg: var(--fc-fg);
+  --color-fg-2: var(--fc-fg-2);
+  --color-muted: var(--fc-muted);
+  --color-brand: var(--fc-brand);
+  --color-brand-hover: var(--fc-brand-hover);
+  --color-brand-ink: var(--fc-brand-ink);
+  --color-on-brand: var(--fc-on-brand);
+  --color-protein: var(--fc-protein);
+  --color-carbs: var(--fc-carbs);
+  --color-fat: var(--fc-fat);
+  --color-danger: var(--fc-danger);
+  --color-warn: var(--fc-warn);
+  --color-info: var(--fc-info);
+  --font-display: var(--font-bricolage), 'Avenir Next', 'Segoe UI', sans-serif;
+  --font-ui: var(--font-figtree), 'Avenir Next', 'Segoe UI', sans-serif;
+}
+
+/* Phone type scale (iOS system sizes) — `text-caption` … `text-large-title`. Used with
+   `max-md:` so phones get native-feeling sizes while larger screens keep theirs.
+   Nothing on a phone goes below `caption` (12px). */
+@theme {
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-footnote: 0.8125rem;
+  --text-footnote--line-height: 1.125rem;
+  --text-subhead: 0.9375rem;
+  --text-subhead--line-height: 1.25rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.375rem;
+  --text-headline: 1.0625rem;
+  --text-headline--line-height: 1.375rem;
+  --text-title: 1.375rem;
+  --text-title--line-height: 1.75rem;
+  --text-large-title: 1.75rem;
+  --text-large-title--line-height: 2.125rem;
 }
 
 html,
@@ -83,6 +193,25 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Tailwind v4 dropped the hand cursor on buttons — bring it back app-wide. */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  /* No blinking text caret on plain text (e.g. with caret browsing on) — only where you can type. */
+  body {
+    caret-color: transparent;
+  }
+  input,
+  textarea,
+  select,
+  [contenteditable]:not([contenteditable='false']) {
+    caret-color: auto;
+  }
 }
 
 @layer components {
@@ -190,7 +319,7 @@ body {
   /* Light/white scrollbar for dense inputs (scan prompt, etc.) */
   .scrollbar-theme {
     scrollbar-width: thin;
-    scrollbar-color: #ffffff var(--surface);
+    scrollbar-color: var(--fc-scrollbar-thumb) var(--surface);
   }
 
   .scrollbar-theme::-webkit-scrollbar {
@@ -203,13 +332,13 @@ body {
   }
 
   .scrollbar-theme::-webkit-scrollbar-thumb {
-    background: #ffffff;
+    background: var(--fc-scrollbar-thumb);
     border-radius: 999px;
     border: 1px solid var(--card-border);
   }
 
   .scrollbar-theme::-webkit-scrollbar-thumb:hover {
-    background: color-mix(in srgb, #ffffff 70%, var(--primary));
+    background: color-mix(in srgb, var(--fc-scrollbar-thumb) 70%, var(--primary));
     border-color: var(--primary);
   }
 
@@ -245,5 +374,115 @@ body {
 
   .page-container {
     @apply mx-auto px-4 pb-4 md:px-8 md:pb-8 lg:px-12 lg:pb-12 pt-2 md:pt-4 lg:pt-6 w-full;
+  }
+}
+
+/* A page opts out of the visible window scrollbar (it still scrolls) by rendering
+   an element with `hide-page-scrollbar` — used by the Nutrition dashboard. */
+html:has(.hide-page-scrollbar) {
+  scrollbar-width: none;
+}
+html:has(.hide-page-scrollbar)::-webkit-scrollbar {
+  display: none;
+}
+
+/* Native-app feel on phones: no grey tap flash, no double-tap zoom delay,
+   no rubber-band pull on the page. */
+@media (max-width: 767px) {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    overscroll-behavior-y: none;
+  }
+}
+a,
+button {
+  touch-action: manipulation;
+}
+
+/* Light mode: cards sit on a near-white canvas, so a flat border alone reads as washed
+   out. Give every rounded card surface a soft lift; anything that sets its own shadow
+   keeps it. Dark mode's --fc-shadow-card is `none`, so this is light-only. */
+[data-theme='light']
+  .bg-surface-1:is(.rounded-2xl, .rounded-3xl, [class*='rounded-[2']):not([class*='shadow-']) {
+  box-shadow: var(--fc-shadow-card);
+}
+
+/* ------------------------------------------------------------ loading --- */
+
+/* Skeleton placeholders: a soft highlight sweeps across a surface-coloured block.
+   Built from the theme's surface tokens, so it matches light and dark without
+   per-theme rules. `background-attachment: fixed` lines every block up on one
+   shared sweep, so a whole page shimmers as a single wave instead of each
+   block flickering on its own. */
+.fc-skeleton {
+  display: block;
+  background-color: var(--fc-surface-3);
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in srgb, var(--fc-fg) 7%, transparent) 50%,
+    transparent 70%
+  );
+  background-size: 200vw 100%;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  animation: fc-shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes fc-shimmer {
+  from {
+    background-position: 100vw 0;
+  }
+  to {
+    background-position: -100vw 0;
+  }
+}
+
+/* Loaders fade in after a beat, so a fast load never flashes a placeholder. */
+.fc-loader-delay {
+  animation: fc-loader-in 0.3s ease-out 0.15s both;
+}
+
+@keyframes fc-loader-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Indeterminate top bar for route changes. */
+.fc-progress-bar {
+  animation: fc-progress 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes fc-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-skeleton {
+    background-image: none;
+    animation: fc-skeleton-breathe 2s ease-in-out infinite;
+  }
+  .fc-progress-bar {
+    animation: none;
+    transform: none;
+    width: 100%;
+    opacity: 0.6;
+  }
+}
+
+@keyframes fc-skeleton-breathe {
+  50% {
+    opacity: 0.55;
   }
 }
