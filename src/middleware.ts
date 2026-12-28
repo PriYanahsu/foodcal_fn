@@ -4,10 +4,6 @@ import { getDisabledFeaturePaths } from '@/config/features';
 export default async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
-  if (pathname.startsWith('/auth/callback')) {
-    return NextResponse.next();
-  }
-
   const disabledPaths = getDisabledFeaturePaths();
   if (disabledPaths.some((path) => pathname === path || pathname.startsWith(`${path}/`))) {
     const redirectUrl = request.nextUrl.clone();
